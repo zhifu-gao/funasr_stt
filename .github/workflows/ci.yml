@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install numpy pytest requests ruff
+      - name: Install textgen's pinned Gradio build
+        run: |
+          pip install \
+            "https://github.com/oobabooga/gradio/releases/download/4.37.2-custom.21/gradio-4.37.2+custom.21-py3-none-any.whl" \
+            "https://github.com/oobabooga/gradio/releases/download/4.37.2-custom.21/gradio_client-1.0.2+custom.21-py3-none-any.whl"
+      - run: ruff check script.py test_script.py test_gradio_contract.py
+      - run: pytest -q test_script.py test_gradio_contract.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: node --check script.js
+      - run: node --test test_script_js.mjs
+
+  dependency-compatibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install textgen and extension runtime dependencies
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install \
+            "numpy==2.2.*" \
+            "huggingface-hub==1.5.*" \
+            "pydantic==2.11.0" \
+            "transformers==5.6.*" \
+            -r requirements.txt
+      - run: pip check
+      - name: Import the real runtime stack
+        run: |
+          python - <<'PY'
+          import funasr
+          import numpy
+          import pydub
+          import torch
+          import transformers
+          from funasr import AutoModel
+
+          assert AutoModel is not None
+          assert funasr.__version__ >= "1.3.27"
+          assert numpy.__version__.startswith("2.2.")
+          assert transformers.__version__.startswith("5.6.")
+          print("FunASR", funasr.__version__)
+          print("NumPy", numpy.__version__)
+          print("PyTorch", torch.__version__)
+          print("Transformers", transformers.__version__)
+          PY
