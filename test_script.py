@@ -183,6 +183,7 @@ def test_extension_metadata_documents_runtime_contract():
 
     assert "funasr>=1.3.27" in requirements
     assert "pydub" in requirements
+    assert "torchaudio" in requirements
     assert "--extensions funasr_stt" in readme
     assert "auto`, `zh`, `yue`, `en`, `ja`, and `ko" in readme
     assert "FFmpeg" in readme

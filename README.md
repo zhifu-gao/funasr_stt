@@ -26,7 +26,9 @@ pip install -r extensions/funasr_stt/requirements.txt
 ```
 
 FFmpeg must also be available on `PATH` so pydub can decode browser-recorded
-WebM audio. Then launch textgen with this extension:
+WebM audio. The requirements also install TorchAudio, which FunASR imports at
+runtime; textgen already provides PyTorch. Then launch textgen with this
+extension:
 
 ```bash
 python server.py --extensions funasr_stt

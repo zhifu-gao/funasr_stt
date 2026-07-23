@@ -41,7 +41,7 @@ jobs:
           cache: pip
       - name: Install textgen and extension runtime dependencies
         run: |
-          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
           pip install \
             "numpy==2.2.*" \
             "huggingface-hub==1.5.*" \
@@ -56,6 +56,7 @@ jobs:
           import numpy
           import pydub
           import torch
+          import torchaudio
           import transformers
           from funasr import AutoModel
 
@@ -66,5 +67,6 @@ jobs:
           print("FunASR", funasr.__version__)
           print("NumPy", numpy.__version__)
           print("PyTorch", torch.__version__)
+          print("TorchAudio", torchaudio.__version__)
           print("Transformers", transformers.__version__)
           PY
