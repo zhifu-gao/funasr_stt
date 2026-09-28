@@ -187,4 +187,3 @@ def test_extension_metadata_documents_runtime_contract():
     assert "--extensions funasr_stt" in readme
     assert "auto`, `zh`, `yue`, `en`, `ja`, and `ko" in readme
     assert "FFmpeg" in readme
-    assert "Apache-2.0" in readme

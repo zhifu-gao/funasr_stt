@@ -55,9 +55,19 @@ funasr_stt-auto_submit: true
 `funasr_model` may also be a local model directory. A fresh request cache is
 used for every recording so streaming state cannot leak between chat inputs.
 
-FunASR source code is MIT licensed. The default
-[`iic/SenseVoiceSmall`](https://modelscope.cn/models/iic/SenseVoiceSmall)
-ModelScope model is Apache-2.0 licensed. Other model identifiers or local model
-directories may use different licenses; check the selected model before use.
+## License
 
 The extension source code is available under the [MIT License](LICENSE).
+Model weights have separate terms: check the notices for the exact checkpoint,
+conversion, or local model directory you select.
+
+For SenseVoiceSmall, consult the
+[ModelScope model card](https://modelscope.cn/models/iic/SenseVoiceSmall) and the
+[official Hugging Face model card](https://huggingface.co/FunAudioLLM/SenseVoiceSmall).
+The latter links the
+[FunASR Model Open Source License Agreement](https://github.com/modelscope/FunASR/blob/main/MODEL_LICENSE).
+
+As of 2026-09-29, the
+[commercial-use clarification](https://github.com/QwenAudio/SenseVoice/issues/334)
+remains open pending license-owner/core-maintainer confirmation. This README
+and the extension's MIT license do not resolve that pending interpretation.
