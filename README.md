@@ -22,27 +22,29 @@ the draft alone.
 
 ## Install
 
-In textgen's **Session** tab, paste this repository URL into **Install or update
-an extension**:
-
-```text
-https://github.com/zhifu-gao/funasr_stt
-```
-
-Then install the extension dependencies in the same Python environment as
-textgen:
+Use the [full installation of textgen](https://github.com/oobabooga/textgen#installation)
+with Git and FFmpeg on your PATH. Stop textgen. In its Python environment,
+open the directory containing `server.py` and run the following commands.
 
 ```bash
+git clone https://github.com/zhifu-gao/funasr_stt.git extensions/funasr_stt
 python -m pip install -r extensions/funasr_stt/requirements.txt
-```
-
-FFmpeg must also be available on `PATH` so pydub can decode browser-recorded
-WebM audio. Use a TorchAudio build that matches the PyTorch installation in
-your textgen environment. Launch textgen with the extension enabled.
-
-```bash
 python server.py --extensions funasr_stt
 ```
+
+For a one-click installation, run the same clone command, then choose
+**Install/update extensions requirements** in textgen’s update wizard.
+Start textgen again and enable `funasr_stt` under **Session → Available
+extensions**. Click **Apply flags/extensions and restart**.
+
+To update an existing checkout, stop textgen and run
+`git -C extensions/funasr_stt pull --ff-only` in place of the clone command.
+Refresh the requirements and restart the process after updating.
+
+If `funasr_stt` is missing, check for `extensions/funasr_stt/script.py`
+and restart textgen from the directory containing `server.py`. FFmpeg
+decodes the browser’s WebM audio. Use a TorchAudio build that matches
+PyTorch in the textgen environment.
 
 Enable only one microphone STT extension at a time because `funasr_stt` and
 `whisper_stt` use the same recording controls.
