@@ -13,10 +13,26 @@ function stopStream(stream) {
   stream.getTracks().forEach(track => track.stop());
 }
 
-window.submitFunASRIfReady = function(autoSubmit, value) {
-  if (autoSubmit && value && value.text && value.text.trim()) {
-    document.getElementById("Generate").click();
-  }
+// Read the completed result after Gradio has rendered the new value. Only
+// change the textarea so files and any edits made during recognition survive.
+window.applyFunASRTranscript = function(autoSubmit, chat) {
+  requestAnimationFrame(() => {
+    const input = gradioApp().querySelector("#chat-input textarea");
+    const transcript = gradioApp().querySelector("#funasr-transcript textarea")?.value.trim();
+    if (!input || !transcript) return;
+
+    const draft = input.value;
+    const separator = draft && !draft.endsWith("\n") ? "\n" : "";
+    input.value = draft + separator + transcript;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+
+    if (!autoSubmit || draft || chat?.files?.length) return;
+    requestAnimationFrame(() => {
+      if (input.isConnected && input.value === transcript) {
+        document.getElementById("Generate")?.click();
+      }
+    });
+  });
 };
 
 window.startStopRecording = function() {

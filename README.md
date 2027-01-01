@@ -1,6 +1,6 @@
 # funasr_stt
 
-[![CI](https://github.com/LauraGPT/funasr_stt/actions/workflows/ci.yml/badge.svg)](https://github.com/LauraGPT/funasr_stt/actions/workflows/ci.yml)
+[![CI](https://github.com/zhifu-gao/funasr_stt/actions/workflows/ci.yml/badge.svg)](https://github.com/zhifu-gao/funasr_stt/actions/workflows/ci.yml)
 
 Enter chat inputs with your microphone using a local FunASR
 `iic/SenseVoiceSmall` model. The model is loaded on the first recording and is
@@ -9,26 +9,36 @@ reused until its model path or device changes.
 SenseVoiceSmall recognizes Mandarin, Cantonese, English, Japanese, and Korean.
 The language setting accepts `auto`, `zh`, `yue`, `en`, `ja`, and `ko`.
 
+## Dictate a message
+
+Click **Rec.**, speak, then click **Stop**. In an empty chat, the transcript is
+sent automatically by default. To review every transcript first, turn off
+**Send automatically when the chat box is empty** in the extension settings.
+
+If you already typed a draft or attached a file, the recording stays in the
+composer for review. New speech starts on a new line after existing text,
+including edits made during recognition. Silence or a failed recording leaves
+the draft alone.
+
 ## Install
 
 In textgen's **Session** tab, paste this repository URL into **Install or update
 an extension**:
 
 ```text
-https://github.com/LauraGPT/funasr_stt
+https://github.com/zhifu-gao/funasr_stt
 ```
 
 Then install the extension dependencies in the same Python environment as
 textgen:
 
 ```bash
-pip install -r extensions/funasr_stt/requirements.txt
+python -m pip install -r extensions/funasr_stt/requirements.txt
 ```
 
 FFmpeg must also be available on `PATH` so pydub can decode browser-recorded
-WebM audio. The requirements also install TorchAudio, which FunASR imports at
-runtime; textgen already provides PyTorch. Then launch textgen with this
-extension:
+WebM audio. Use a TorchAudio build that matches the PyTorch installation in
+your textgen environment. Launch textgen with the extension enabled.
 
 ```bash
 python server.py --extensions funasr_stt
@@ -61,13 +71,7 @@ The extension source code is available under the [MIT License](LICENSE).
 Model weights have separate terms: check the notices for the exact checkpoint,
 conversion, or local model directory you select.
 
-For SenseVoiceSmall, consult the
-[ModelScope model card](https://modelscope.cn/models/iic/SenseVoiceSmall) and the
-[official Hugging Face model card](https://huggingface.co/FunAudioLLM/SenseVoiceSmall).
-The latter links the
-[FunASR Model Open Source License Agreement](https://github.com/modelscope/FunASR/blob/main/MODEL_LICENSE).
-
-As of 2026-09-29, the
-[commercial-use clarification](https://github.com/QwenAudio/SenseVoice/issues/334)
-remains open pending license-owner/core-maintainer confirmation. This README
-and the extension's MIT license do not resolve that pending interpretation.
+The [official SenseVoiceSmall model license](https://github.com/QwenAudio/SenseVoice/blob/main/MODEL_LICENSE.md)
+permits commercial use of the official weights under its terms. See the
+[maintainers’ clarification](https://github.com/QwenAudio/SenseVoice/issues/334#issuecomment-8039487008)
+and the notices for any third-party assets you distribute.

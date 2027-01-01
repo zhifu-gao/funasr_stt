@@ -22,7 +22,7 @@ def load_extension(monkeypatch):
     return module
 
 
-def test_transcription_matches_textgen_multimodal_textbox_contract(monkeypatch):
+def test_recognizer_does_not_receive_chat_attachments(monkeypatch):
     module = load_extension(monkeypatch)
     monkeypatch.setattr(module, "do_stt", lambda *args: "transcript")
     payload = "data:audio/webm;base64," + base64.b64encode(b"recording").decode()
@@ -32,12 +32,8 @@ def test_transcription_matches_textgen_multimodal_textbox_contract(monkeypatch):
         "auto",
         "iic/SenseVoiceSmall",
         "cpu",
-        {"text": "draft", "files": []},
     )
-    processed = gr.MultimodalTextbox().postprocess(value)
-
-    assert processed.text == "transcript"
-    assert processed.files == []
+    assert value == "transcript"
 
 
 def test_ui_builds_with_textgen_pinned_gradio(monkeypatch):
@@ -50,3 +46,10 @@ def test_ui_builds_with_textgen_pinned_gradio(monkeypatch):
     config = demo.get_config_file()
     assert any(item["type"] == "multimodaltextbox" for item in config["components"])
     assert len(config["dependencies"]) == 6
+
+    textbox = module.shared.gradio["textbox"]._id
+    recognize, deliver = config["dependencies"][:2]
+    assert textbox not in recognize["inputs"] + recognize["outputs"]
+    assert deliver["trigger_after"] == recognize["id"]
+    assert deliver["trigger_only_on_success"] is True
+    assert "applyFunASRTranscript" in deliver["js"]
