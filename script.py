@@ -117,11 +117,9 @@ def do_stt(audio, language, model_name, device):
     return postprocess_text(result[0]['text']).strip()
 
 
-def auto_transcribe(audio, language, model_name, device, chat_input):
-    files = chat_input.get('files', []) if isinstance(chat_input, dict) else []
+def auto_transcribe(audio, language, model_name, device):
     if audio is None or audio == '':
-        print('FunASR received no audio data')
-        return {'text': '', 'files': files}
+        return ''
 
     try:
         encoded = audio.split(',', 1)[1]
@@ -129,8 +127,7 @@ def auto_transcribe(audio, language, model_name, device, chat_input):
     except (IndexError, ValueError) as error:
         raise ValueError('FunASR received invalid base64 audio data') from error
 
-    transcription = do_stt(audio_bytes, language, model_name, device)
-    return {'text': transcription, 'files': files}
+    return do_stt(audio_bytes, language, model_name, device)
 
 
 def update_model_settings(model_name, device):
@@ -147,7 +144,7 @@ def ui():
             gr.Button('Rec.', elem_id='record-button', elem_classes='custom-button')
         with gr.Row(), gr.Accordion('Settings', open=False):
             auto_submit = gr.Checkbox(
-                label='Submit the transcribed audio automatically',
+                label='Send automatically when the chat box is empty',
                 value=params['auto_submit'],
             )
             model_name = gr.Textbox(
@@ -165,15 +162,17 @@ def ui():
                 choices=SUPPORTED_LANGUAGES,
             )
 
+    # Keep drafts and attachments in the browser while the recognizer runs.
+    transcript = gr.Textbox(visible=False, elem_id='funasr-transcript')
     audio.change(
         auto_transcribe,
-        [audio, language, model_name, device, shared.gradio['textbox']],
-        [shared.gradio['textbox']],
-    ).then(
+        [audio, language, model_name, device],
+        transcript,
+    ).success(
         None,
         [auto_submit, shared.gradio['textbox']],
         None,
-        _js="(check, value) => window.submitFunASRIfReady(check, value)",
+        js="(check, value) => window.applyFunASRTranscript(check, value)",
     )
 
     model_name.change(update_model_settings, [model_name, device], None)

@@ -140,7 +140,7 @@ def test_model_loading_is_lazy_and_reuses_only_matching_configuration(monkeypatc
     }
 
 
-def test_auto_transcribe_returns_multimodal_value_without_process_global_state(
+def test_auto_transcribe_returns_only_the_transcript(
     monkeypatch,
 ):
     module = load_extension(monkeypatch)
@@ -155,11 +155,9 @@ def test_auto_transcribe_returns_multimodal_value_without_process_global_state(
     )
     payload = "data:audio/webm;base64," + base64.b64encode(b"recording").decode()
 
-    chat_input = {"text": "old draft", "files": ["attachment.txt"]}
-
     assert module.auto_transcribe(
-        payload, "zh", "iic/SenseVoiceSmall", "cpu", chat_input
-    ) == {"text": "transcript", "files": ["attachment.txt"]}
+        payload, "zh", "iic/SenseVoiceSmall", "cpu"
+    ) == "transcript"
     assert not hasattr(module, "input_hijack")
     assert not hasattr(module, "chat_input_modifier")
     assert calls[-1] == (b"recording", "zh", "iic/SenseVoiceSmall", "cpu")
@@ -173,8 +171,7 @@ def test_auto_transcribe_handles_empty_audio(monkeypatch):
         "auto",
         "iic/SenseVoiceSmall",
         "cpu",
-        {"text": "draft", "files": ["attachment.txt"]},
-    ) == {"text": "", "files": ["attachment.txt"]}
+    ) == ""
 
 
 def test_extension_metadata_documents_runtime_contract():

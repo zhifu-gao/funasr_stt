@@ -224,17 +224,58 @@ test("a failed recorder cannot submit trailing audio events", async () => {
 });
 
 
-test("auto submit ignores empty transcripts", () => {
-  const { context, generateButton } = loadExtension(async () => ({ getTracks: () => [] }));
-  let clicks = 0;
-  generateButton.listeners.click = () => {
-    clicks += 1;
+function chatBox(text = "", transcript = "hello") {
+  const { context, generateButton } = loadExtension();
+  const frames = [];
+  const sent = [];
+  const edits = [];
+  const input = {
+    value: text,
+    isConnected: true,
+    dispatchEvent(event) { edits.push([event.type, this.value]); },
   };
+  context.Event = Event;
+  context.requestAnimationFrame = callback => frames.push(callback);
+  context.document.querySelector = selector => ({
+    "#chat-input textarea": input,
+    "#funasr-transcript textarea": { value: transcript },
+  })[selector];
+  generateButton.listeners.click = () => sent.push(input.value);
+  return { apply: context.window.applyFunASRTranscript, sent, edits, input,
+    flush() { while (frames.length) frames.shift()(); },
+    tick() { frames.shift()(); },
+  };
+}
 
-  context.window.submitFunASRIfReady(true, { text: "   ", files: [] });
-  context.window.submitFunASRIfReady(false, { text: "hello", files: [] });
-  assert.equal(clicks, 0);
+test("send only a fresh transcript into an empty chat", () => {
+  for (const [enabled, files, count] of [[true, [], 1], [false, [], 0], [true, ["a.pdf"], 0]]) {
+    const box = chatBox();
+    box.apply(enabled, { files });
+    box.flush();
+    assert.deepEqual(box.edits, [["input", "hello"]]);
+    assert.deepEqual(box.sent, count ? ["hello"] : []);
+  }
+});
 
-  context.window.submitFunASRIfReady(true, { text: "hello", files: [] });
-  assert.equal(clicks, 1);
+test("keep the draft on silence and append to the latest edit without sending", () => {
+  const silent = chatBox("draft", "  ");
+  silent.apply(true, {});
+  silent.flush();
+  assert.deepEqual(silent.edits, []);
+  assert.deepEqual(silent.sent, []);
+  const box = chatBox("draft");
+  box.apply(true, {});
+  box.input.value = "new draft";
+  box.flush();
+  assert.equal(box.input.value, "new draft\nhello");
+  assert.deepEqual(box.sent, []);
+});
+
+test("editing after the transcript arrives prevents auto submit", () => {
+  const box = chatBox();
+  box.apply(true, {});
+  box.tick();
+  box.input.value += "!";
+  box.flush();
+  assert.deepEqual(box.sent, []);
 });
